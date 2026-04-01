@@ -1,0 +1,11 @@
+name: _
+publish_to: none
+
+environment:
+  sdk: '^3.8.0'
+
+workspace:
+  - fierst_sp_project_client
+  - fierst_sp_project_server
+  - fierst_sp_project_flutter
+

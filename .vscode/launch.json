@@ -1,0 +1,38 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "fierst_sp_project_flutter",
+            "cwd": "${workspaceFolder}/fierst_sp_project_flutter",
+            "request": "launch",
+            "type": "dart",
+            "program": "lib/main.dart"
+        },
+        {
+            "name": "fierst_sp_project_server",
+            "cwd": "${workspaceFolder}/fierst_sp_project_server",
+            "request": "launch",
+            "type": "dart",
+            "preLaunchTask": "docker_compose_up",
+            "program": "bin/main.dart",
+            "env": {
+                "SERVERPOD_PASSWORD_database": "QHbu34fJnJ7M1GRcdajddrHCEfgLjtRn"
+            },
+            "args": [
+                "--apply-migrations"
+            ]
+        }
+    ],
+    "compounds": [
+        {
+            "name": "fierst_sp_project (full stack)",
+            "configurations": [
+                "fierst_sp_project_server",
+                "fierst_sp_project_flutter"
+            ],
+            "presentation": {
+                "order": 1
+            }
+        }
+    ]
+}
