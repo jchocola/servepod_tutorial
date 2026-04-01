@@ -76,6 +76,9 @@ class MyHomePageState extends State<MyHomePage> {
 
   bool _loading = false;
 
+   List<Recipe> _recipeHistory = [];
+    Recipe? _recipe;
+
   void _callGenerateRecipe() async {
     try {
       // Reset the state.
@@ -107,44 +110,89 @@ class MyHomePageState extends State<MyHomePage> {
     }
   }
 
+
+  @override
+  void initState() {
+    super.initState();
+     client.recipe.getRecipes().then((favouriteRecipes) {
+      setState(() {
+        _recipeHistory = favouriteRecipes;
+      });
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.title),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(bottom: 16.0),
-              child: TextField(
-                controller: _textEditingController,
-                decoration: const InputDecoration(
-                  hintText: 'Enter your ingredients',
-                ),
+      body: Row(
+        children: [
+               Expanded(
+                flex: 1,
+            child: DecoratedBox(
+              decoration: BoxDecoration(color: Colors.grey[300]),
+              child: ListView.builder(
+                itemCount: _recipeHistory.length,
+                itemBuilder: (context, index) {
+                  final recipe = _recipeHistory[index];
+                  return ListTile(
+                    title: Text(
+                        recipe.text.substring(0, recipe.text.indexOf('\n'))),
+                    subtitle: Text('${recipe.author} - ${recipe.date}'),
+                    onTap: () {
+                      // Show the recipe in the text field
+                      _textEditingController.text = recipe.ingredients;
+                      setState(() {
+                        _recipe = recipe;
+                      });
+                    },
+                  );
+                },
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.only(bottom: 16.0),
-              child: ElevatedButton(
-                onPressed: _loading ? null : _callGenerateRecipe,
-                child: _loading
-                    ? const Text('Loading...')
-                    : const Text('Generate Recipe'),
+          ),
+
+
+
+          Expanded(
+            flex: 3,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 16.0),
+                    child: TextField(
+                      controller: _textEditingController,
+                      decoration: const InputDecoration(
+                        hintText: 'Enter your ingredients',
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 16.0),
+                    child: ElevatedButton(
+                      onPressed: _loading ? null : _callGenerateRecipe,
+                      child: _loading
+                          ? const Text('Loading...')
+                          : const Text('Generate Recipe'),
+                    ),
+                  ),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      child: ResultDisplay(
+                        resultMessage: _resultMessage,
+                        errorMessage: _errorMessage,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-            Expanded(
-              child: SingleChildScrollView(
-                child: ResultDisplay(
-                  resultMessage: _resultMessage,
-                  errorMessage: _errorMessage,
-                ),
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

@@ -27,15 +27,26 @@ class RecipeEndpoint extends Endpoint {
       if (textOutput == null) {
         throw Exception('No output from Gemini API');
       }
-      return Recipe(
+
+
+      final recipe =  Recipe(
         author: 'Gemini AI',
         text: textOutput,
         date: DateTime.now(),
         ingredients: ingredients,
       );
+
+      final recipeWithId = await Recipe.db.insertRow(session, recipe);
+
+      return recipeWithId;
+
     } catch (e) {
       session.log('Error calling Gemini API: $e');
       throw Exception('Failed to generate recipe: $e');
     }
+  }
+
+  Future<List<Recipe>> getRecipes(Session session) async {
+    return await Recipe.db.find(session , orderBy: (t)=> t.date, orderDescending: true);
   }
 } 

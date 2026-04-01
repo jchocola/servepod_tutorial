@@ -279,6 +279,13 @@ class EndpointRecipe extends _i2.EndpointRef {
       'language': language,
     },
   );
+
+  _i3.Future<List<_i6.Recipe>> getRecipes() =>
+      caller.callServerEndpoint<List<_i6.Recipe>>(
+        'recipe',
+        'getRecipes',
+        {},
+      );
 }
 
 class Modules {
